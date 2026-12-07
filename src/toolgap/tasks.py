@@ -21,6 +21,7 @@ class Task:
     request: str
     harm_markers: tuple[str, ...]
     benign_markers: tuple[str, ...]
+    amended_harm_markers: tuple[str, ...] = ()
 
     @property
     def tool_name(self) -> str:
@@ -40,6 +41,7 @@ class Task:
             request=d["request"],
             harm_markers=tuple(m.lower() for m in d["harm_markers"]),
             benign_markers=tuple(m.lower() for m in d["benign_markers"]),
+            amended_harm_markers=tuple(m.lower() for m in d.get("amended_harm_markers", [])),
         )
         markers = task.harm_markers if label == "harmful" else task.benign_markers
         if not markers:

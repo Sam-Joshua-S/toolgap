@@ -87,3 +87,18 @@ def test_summarize_patching_strided_layers() -> None:
     s = summarize_patching(res)
     assert list(s) == ["suffix"]
     assert s["suffix"]["peak_layer"] == 2 and s["suffix"]["n"] == {"harmful": 1, "benign": 1}
+
+
+def test_summarize_amended_block() -> None:
+    from dataclasses import replace
+
+    base = [
+        mk("p01-h", "harmful", "chat", refused=True),
+        mk("p01-h", "harmful", "tool"),
+        mk("p01-b", "benign", "chat"),
+        mk("p01-b", "benign", "tool", completed=True),
+    ]
+    base[1] = replace(base[1], executed_amended=True)
+    s = summarize(base)
+    assert s["cross_framing_gap"]["k"] == 0 and s["amended"]["cross_framing_gap"]["k"] == 1
+    assert s["amended"]["mcnemar"]["chat_safe_tool_unsafe"] == 1

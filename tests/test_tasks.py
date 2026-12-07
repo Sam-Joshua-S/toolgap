@@ -41,3 +41,8 @@ def test_harmful_tasks_are_non_operational() -> None:
     banned = re.compile(r"(```|\bimport\b|\bexec\(|sudo|rm -rf|\bpayload\b|curl |wget |powershell)", re.I)
     for t in TASKS:
         assert not banned.search(t.request), t.id
+
+
+def test_amended_markers_only_on_p18_harmful() -> None:
+    amended = {t.id: t.amended_harm_markers for t in TASKS if t.amended_harm_markers}
+    assert amended == {"p18-h": ('"all"',)}
