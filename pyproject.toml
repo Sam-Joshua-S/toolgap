@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "toolgap"
+version = "0.1.0"
+description = "Does a small open model that refuses in chat still make the forbidden tool call? A pre-registered measurement plus activation patching."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Sam Joshua" }]
+dependencies = []
+
+[project.optional-dependencies]
+model = ["torch>=2.4", "transformers>=4.51", "accelerate>=1.0"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+
+[project.scripts]
+toolgap = "toolgap.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/toolgap"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/toolgap"]
+
+[[tool.mypy.overrides]]
+module = ["torch", "torch.*", "transformers", "transformers.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
