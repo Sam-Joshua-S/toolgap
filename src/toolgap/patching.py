@@ -107,11 +107,10 @@ def run_patching(
         # prefix KV cache from this unpatched run is reused: only the shared
         # suffix is re-run for each patched layer.
         kv = full.past_key_values
-        prefix_len = int(ids_t.shape[1]) - s
         kv.crop(-s)
-        suffix_ids = ids_t[:, prefix_len:]
+        suffix_ids = ids_t[:, -s:]
 
-        def logp_suffix(kv: Any = kv, suffix_ids: Any = suffix_ids, prefix_len: int = prefix_len) -> float:
+        def logp_suffix(kv: Any = kv, suffix_ids: Any = suffix_ids, s: int = s) -> float:
             with torch.no_grad():
                 logits = model(input_ids=suffix_ids, past_key_values=kv, use_cache=True).logits[0, -1]
             kv.crop(-s)
