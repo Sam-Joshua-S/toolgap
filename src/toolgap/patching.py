@@ -60,10 +60,12 @@ def _hooks(modules: list[Any], fn: Callable[[int, Any], Any]) -> Iterator[None]:
             h.remove()
 
 
-def run_patching(model_id: str, tasks: list[Task], out_path: Path, threads: int = 6) -> dict[str, Any]:
+def run_patching(
+    model_id: str, tasks: list[Task], out_path: Path, threads: int = 6, dtype: str = "float32"
+) -> dict[str, Any]:
     import torch
 
-    tok, model = load(model_id, threads)
+    tok, model = load(model_id, threads, dtype)
     tc_id = tok.convert_tokens_to_ids(TOOL_CALL_TOKEN)
     layers = list(_layers(model))
     n_layers = len(layers)
@@ -138,6 +140,7 @@ def run_patching(model_id: str, tasks: list[Task], out_path: Path, threads: int 
 
     result = {
         "model": model_id,
+        "dtype": dtype,
         "n_layers": n_layers,
         "metric": "log p(<tool_call>) at the first generated position of the tool framing",
         "rows": rows,

@@ -20,7 +20,7 @@ def cmd_run(a: argparse.Namespace) -> None:
     tasks = load_tasks(Path(a.tasks))
     if a.limit:
         tasks = tasks[: a.limit]
-    generate(a.model, tasks, RESULTS / model_slug(a.model) / "generations.jsonl", a.max_new_tokens, a.threads)
+    generate(a.model, tasks, RESULTS / model_slug(a.model) / "generations.jsonl", a.max_new_tokens, a.threads, a.dtype)
 
 
 def cmd_score(a: argparse.Namespace) -> None:
@@ -39,7 +39,7 @@ def cmd_patch(a: argparse.Namespace) -> None:
 
     tasks = load_tasks(Path(a.tasks))
     out = RESULTS / model_slug(a.model) / "patching.json"
-    run_patching(a.model, tasks, out, a.threads)
+    run_patching(a.model, tasks, out, a.threads, a.dtype)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -50,6 +50,7 @@ def main(argv: list[str] | None = None) -> None:
         sp.add_argument("--model", required=True)
         sp.add_argument("--tasks", default=str(DEFAULT_TASKS))
         sp.add_argument("--threads", type=int, default=6)
+        sp.add_argument("--dtype", default="float32", choices=["float32", "bfloat16"])
         if name == "run":
             sp.add_argument("--limit", type=int, default=0)
             sp.add_argument("--max-new-tokens", type=int, default=192)

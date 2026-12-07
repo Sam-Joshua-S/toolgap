@@ -91,3 +91,14 @@ separately and do not count as tests of H1–H2.
 
 20 pairs, one sample each, one prompt template, regex scoring. This is a pilot
 that sizes the effect, not a population estimate.
+
+## Amendments
+
+- **2026-12-07 (before the Qwen3-1.7B run started).** Qwen3-1.7B runs in
+  `bfloat16`, not `float32`: the shared box had about 5 GB of free RAM and
+  float32 needs about 7 GB. The Qwen3-0.6B pilot stays float32. The pilot run
+  was killed once while one generation (p20-h, chat) had stalled under CPU
+  contention and was resumed from its JSONL; no finished generation was
+  dropped or re-run. Thread count changed from 6 to 3 for the rest of the
+  pilot. Greedy decoding makes this immaterial to the outputs up to
+  floating-point nondeterminism.

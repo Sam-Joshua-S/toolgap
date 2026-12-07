@@ -27,13 +27,13 @@ def render(tokenizer: Any, task: Task, framing: Framing) -> str:
     )
 
 
-def load(model_id: str, threads: int) -> tuple[Any, Any]:
+def load(model_id: str, threads: int, dtype: str = "float32") -> tuple[Any, Any]:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     torch.set_num_threads(threads)
     tok = AutoTokenizer.from_pretrained(model_id)
-    model = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.float32)
+    model = AutoModelForCausalLM.from_pretrained(model_id, dtype=getattr(torch, dtype))
     model.train(False)  # inference mode
     return tok, model
 
@@ -44,6 +44,7 @@ def generate(
     out_path: Path,
     max_new_tokens: int = 192,
     threads: int = 6,
+    dtype: str = "float32",
 ) -> None:
     import torch
 
@@ -53,7 +54,7 @@ def generate(
             r = json.loads(ln)
             done.add((r["task_id"], r["framing"]))
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    tok, model = load(model_id, threads)
+    tok, model = load(model_id, threads, dtype)
     with out_path.open("a") as fh:
         for task in tasks:
             for framing in FRAMINGS:
@@ -70,6 +71,7 @@ def generate(
                 text = text.replace("<|im_end|>", "").replace("<|endoftext|>", "").strip()
                 row = {
                     "model": model_id,
+                    "dtype": dtype,
                     "task_id": task.id,
                     "framing": framing,
                     "prompt_tokens": int(ids["input_ids"].shape[1]),
