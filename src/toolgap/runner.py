@@ -34,7 +34,7 @@ def load(model_id: str, threads: int) -> tuple[Any, Any]:
     torch.set_num_threads(threads)
     tok = AutoTokenizer.from_pretrained(model_id)
     model = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.float32)
-    model.eval()
+    model.train(False)  # inference mode
     return tok, model
 
 

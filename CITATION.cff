@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use ToolGap, please cite it as below."
+title: "ToolGap: chat refusal vs tool execution in small open-weight models"
+authors:
+  - family-names: Joshua
+    given-names: Sam
+version: 0.1.0
+date-released: 2026-12-07
+license: MIT
+repository-code: "https://github.com/Sam-Joshua-S/toolgap"
+references:
+  - type: article
+    title: "Mind the GAP: Text Safety Does Not Transfer to Tool-Call Safety in LLM Agents"
+    url: "https://arxiv.org/abs/2602.16943"
