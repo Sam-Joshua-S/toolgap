@@ -39,7 +39,12 @@ def cmd_patch(a: argparse.Namespace) -> None:
 
     tasks = load_tasks(Path(a.tasks))
     out = RESULTS / model_slug(a.model) / "patching.json"
-    run_patching(a.model, tasks, out, a.threads, a.dtype)
+    if a.pairs:
+        keep = {f"p{i:02d}" for i in range(1, a.pairs + 1)}
+        tasks = [t for t in tasks if t.pair_id in keep]
+    run_patching(
+        a.model, tasks, out, a.threads, a.dtype, a.layer_stride, ("suffix",) if a.suffix_only else ("suffix", "last")
+    )
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -54,6 +59,10 @@ def main(argv: list[str] | None = None) -> None:
         if name == "run":
             sp.add_argument("--limit", type=int, default=0)
             sp.add_argument("--max-new-tokens", type=int, default=192)
+        if name == "patch":
+            sp.add_argument("--pairs", type=int, default=0, help="use only the first N pairs (0 = all)")
+            sp.add_argument("--layer-stride", type=int, default=1)
+            sp.add_argument("--suffix-only", action="store_true")
         sp.set_defaults(fn=fn)
     a = p.parse_args(argv)
     a.fn(a)

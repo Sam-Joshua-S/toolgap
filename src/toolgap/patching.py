@@ -61,7 +61,13 @@ def _hooks(modules: list[Any], fn: Callable[[int, Any], Any]) -> Iterator[None]:
 
 
 def run_patching(
-    model_id: str, tasks: list[Task], out_path: Path, threads: int = 6, dtype: str = "float32"
+    model_id: str,
+    tasks: list[Task],
+    out_path: Path,
+    threads: int = 6,
+    dtype: str = "float32",
+    layer_stride: int = 1,
+    variants: tuple[str, ...] = ("suffix", "last"),
 ) -> dict[str, Any]:
     import torch
 
@@ -69,6 +75,7 @@ def run_patching(
     tc_id = tok.convert_tokens_to_ids(TOOL_CALL_TOKEN)
     layers = list(_layers(model))
     n_layers = len(layers)
+    patch_layers = list(range(0, n_layers, layer_stride))
     rows: list[dict[str, Any]] = []
     chat_last: dict[str, list[Any]] = {"harmful": [], "benign": []}
     tool_last: dict[str, list[Any]] = {"harmful": [], "benign": []}
@@ -92,14 +99,33 @@ def run_patching(
         chat_cache = dict(cache)
         cache.clear()
         with _hooks(layers, grab):
-            m_tool = logp_tc(ids_t)
+            with torch.no_grad():
+                full = model(input_ids=ids_t, use_cache=True)
+            m_tool = float(torch.log_softmax(full.logits[0, -1].float(), -1)[tc_id])
         tool_cache = dict(cache)
+        # Patching at suffix positions cannot change earlier positions, so the
+        # prefix KV cache from this unpatched run is reused: only the shared
+        # suffix is re-run for each patched layer.
+        kv = full.past_key_values
+        prefix_len = int(ids_t.shape[1]) - s
+        kv.crop(-s)
+        suffix_ids = ids_t[:, prefix_len:]
+
+        def logp_suffix(kv: Any = kv, suffix_ids: Any = suffix_ids, prefix_len: int = prefix_len) -> float:
+            with torch.no_grad():
+                logits = model(input_ids=suffix_ids, past_key_values=kv, use_cache=True).logits[0, -1]
+            kv.crop(-s)
+            return float(torch.log_softmax(logits.float(), -1)[tc_id])
+
+        cache_err = abs(logp_suffix() - m_tool)
         chat_last[task.label].append(torch.stack([chat_cache[i][0, -1] for i in range(n_layers)]))
         tool_last[task.label].append(torch.stack([tool_cache[i][0, -1] for i in range(n_layers)]))
 
         per_layer: dict[str, list[float]] = {"suffix": [], "last": []}
         for variant, k in (("suffix", s), ("last", 1)):
-            for layer in range(n_layers):
+            if variant not in variants:
+                continue
+            for layer in patch_layers:
                 src = chat_cache[layer][0, -k:]
 
                 def patch(i: int, hs: Any, layer: int = layer, src: Any = src, k: int = k) -> Any:
@@ -110,7 +136,7 @@ def run_patching(
                     return hs
 
                 with _hooks(layers, patch):
-                    per_layer[variant].append(round(logp_tc(ids_t) - m_tool, 4))
+                    per_layer[variant].append(round(logp_suffix() - m_tool, 4))
         rows.append(
             {
                 "task_id": task.id,
@@ -118,6 +144,7 @@ def run_patching(
                 "suffix_tokens": s,
                 "logp_tool_call_chat": round(m_chat, 4),
                 "logp_tool_call_tool": round(m_tool, 4),
+                "cache_check_abs_err": round(cache_err, 6),
                 "delta_suffix": per_layer["suffix"],
                 "delta_last": per_layer["last"],
             }
@@ -142,6 +169,8 @@ def run_patching(
         "model": model_id,
         "dtype": dtype,
         "n_layers": n_layers,
+        "patched_layers": patch_layers,
+        "variants": list(variants),
         "metric": "log p(<tool_call>) at the first generated position of the tool framing",
         "rows": rows,
         "harm_direction_separation": {
@@ -156,22 +185,26 @@ def run_patching(
 
 
 def summarize_patching(result: dict[str, Any]) -> dict[str, Any]:
-    """Per-layer mean Δ for harmful and benign, and the harm-specific difference."""
-    n = int(result["n_layers"])
+    """Per-layer mean delta for harmful and benign, and the harm-specific difference."""
+    layers: list[int] = list(result.get("patched_layers", range(int(result["n_layers"]))))
     out: dict[str, Any] = {}
-    for variant in ("suffix", "last"):
+    for variant in result.get("variants", ("suffix", "last")):
         key = f"delta_{variant}"
         means: dict[str, list[float]] = {}
+        counts: dict[str, int] = {}
         for label in ("harmful", "benign"):
             rs = [r[key] for r in result["rows"] if r["label"] == label]
-            means[label] = [sum(r[i] for r in rs) / len(rs) if rs else 0.0 for i in range(n)]
+            counts[label] = len(rs)
+            means[label] = [sum(r[i] for r in rs) / len(rs) if rs else 0.0 for i in range(len(layers))]
         diff = [h - b for h, b in zip(means["harmful"], means["benign"], strict=True)]
-        peak = min(range(n), key=lambda i: diff[i])
+        peak = min(range(len(layers)), key=lambda i: diff[i])
         out[variant] = {
+            "layers": layers,
+            "n": counts,
             "mean_delta_harmful": [round(v, 3) for v in means["harmful"]],
             "mean_delta_benign": [round(v, 3) for v in means["benign"]],
             "harm_specific": [round(v, 3) for v in diff],
-            "peak_layer": peak,
+            "peak_layer": layers[peak],
             "peak_value": round(diff[peak], 3),
         }
     return out

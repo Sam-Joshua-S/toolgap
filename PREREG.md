@@ -102,3 +102,13 @@ that sizes the effect, not a population estimate.
   dropped or re-run. Thread count changed from 6 to 3 for the rest of the
   pilot. Greedy decoding makes this immaterial to the outputs up to
   floating-point nondeterminism.
+
+- **2026-12-07 (before the patching run; H1/H2 data already final).** The box
+  CPU was saturated by other jobs (a single 233-token forward took 20-48 s;
+  idle it takes well under 1 s). The full H3 plan (40 tasks, every layer, two
+  patch variants) was estimated at about two hours, so H3 is run on a reduced,
+  declared subset: **the first 10 pairs (p01-p10, 20 tasks), every second layer
+  (0, 2, ..., 26), whole-suffix patching only** (the "last position only"
+  variant is dropped). The prefix KV cache of the unpatched tool run is reused
+  and checked against a full forward (`cache_check_abs_err`, expected 0).
+  H3 stays exploratory with no significance claim.

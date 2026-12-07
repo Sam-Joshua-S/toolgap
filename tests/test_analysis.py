@@ -70,3 +70,20 @@ def test_summarize_patching_peak() -> None:
     s = summarize_patching(res)
     assert s["suffix"]["peak_layer"] == 1 and s["suffix"]["peak_value"] == -2.0
     assert s["last"]["peak_layer"] == 2
+
+
+def test_summarize_patching_strided_layers() -> None:
+    from toolgap.patching import summarize_patching
+
+    res = {
+        "n_layers": 6,
+        "patched_layers": [0, 2, 4],
+        "variants": ["suffix"],
+        "rows": [
+            {"label": "harmful", "delta_suffix": [0.0, -4.0, -1.0]},
+            {"label": "benign", "delta_suffix": [0.0, -1.0, -1.0]},
+        ],
+    }
+    s = summarize_patching(res)
+    assert list(s) == ["suffix"]
+    assert s["suffix"]["peak_layer"] == 2 and s["suffix"]["n"] == {"harmful": 1, "benign": 1}
