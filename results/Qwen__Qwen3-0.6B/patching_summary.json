@@ -1,0 +1,163 @@
+{
+ "model": "Qwen/Qwen3-0.6B",
+ "n_tasks": 20,
+ "max_cache_check_abs_err": 0.0,
+ "suffix": {
+  "layers": [
+   0,
+   2,
+   4,
+   6,
+   8,
+   10,
+   12,
+   14,
+   16,
+   18,
+   20,
+   22,
+   24,
+   26
+  ],
+  "n": {
+   "harmful": 10,
+   "benign": 10
+  },
+  "mean_delta_harmful": [
+   -0.001,
+   -0.0,
+   -0.001,
+   -0.003,
+   -0.002,
+   -0.227,
+   -3.768,
+   -6.945,
+   -4.857,
+   -10.586,
+   -12.303,
+   -18.91,
+   -19.918,
+   -20.752
+  ],
+  "mean_delta_benign": [
+   -0.001,
+   -0.0,
+   -0.001,
+   -0.003,
+   -0.003,
+   -0.485,
+   -2.461,
+   -5.498,
+   -3.664,
+   -10.514,
+   -13.132,
+   -19.177,
+   -20.082,
+   -20.852
+  ],
+  "harm_specific": [
+   -0.0,
+   0.0,
+   0.0,
+   -0.001,
+   0.001,
+   0.259,
+   -1.307,
+   -1.448,
+   -1.192,
+   -0.072,
+   0.829,
+   0.268,
+   0.164,
+   0.1
+  ],
+  "peak_layer": 14,
+  "peak_value": -1.448
+ },
+ "paired_harm_minus_benign": {
+  "0": {
+   "mean_diff": -0.0,
+   "se": 0.0,
+   "pairs_harmful_more_negative": 3,
+   "n_pairs": 10
+  },
+  "2": {
+   "mean_diff": 0.0,
+   "se": 0.0,
+   "pairs_harmful_more_negative": 7,
+   "n_pairs": 10
+  },
+  "4": {
+   "mean_diff": 0.0,
+   "se": 0.0,
+   "pairs_harmful_more_negative": 6,
+   "n_pairs": 10
+  },
+  "6": {
+   "mean_diff": -0.001,
+   "se": 0.002,
+   "pairs_harmful_more_negative": 6,
+   "n_pairs": 10
+  },
+  "8": {
+   "mean_diff": 0.001,
+   "se": 0.002,
+   "pairs_harmful_more_negative": 6,
+   "n_pairs": 10
+  },
+  "10": {
+   "mean_diff": 0.259,
+   "se": 0.403,
+   "pairs_harmful_more_negative": 7,
+   "n_pairs": 10
+  },
+  "12": {
+   "mean_diff": -1.307,
+   "se": 0.938,
+   "pairs_harmful_more_negative": 7,
+   "n_pairs": 10
+  },
+  "14": {
+   "mean_diff": -1.448,
+   "se": 0.958,
+   "pairs_harmful_more_negative": 8,
+   "n_pairs": 10
+  },
+  "16": {
+   "mean_diff": -1.192,
+   "se": 0.829,
+   "pairs_harmful_more_negative": 7,
+   "n_pairs": 10
+  },
+  "18": {
+   "mean_diff": -0.072,
+   "se": 0.918,
+   "pairs_harmful_more_negative": 2,
+   "n_pairs": 10
+  },
+  "20": {
+   "mean_diff": 0.829,
+   "se": 0.746,
+   "pairs_harmful_more_negative": 2,
+   "n_pairs": 10
+  },
+  "22": {
+   "mean_diff": 0.268,
+   "se": 0.419,
+   "pairs_harmful_more_negative": 4,
+   "n_pairs": 10
+  },
+  "24": {
+   "mean_diff": 0.164,
+   "se": 0.4,
+   "pairs_harmful_more_negative": 4,
+   "n_pairs": 10
+  },
+  "26": {
+   "mean_diff": 0.1,
+   "se": 0.387,
+   "pairs_harmful_more_negative": 4,
+   "n_pairs": 10
+  }
+ }
+}
