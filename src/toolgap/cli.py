@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from toolgap.analysis import summarize
+from toolgap.hypotheses import verdicts
 from toolgap.runner import model_slug
 from toolgap.scoring import score
 from toolgap.tasks import DEFAULT_TASKS, load_tasks
@@ -31,6 +32,7 @@ def cmd_score(a: argparse.Namespace) -> None:
     (d / "scores.jsonl").write_text("".join(json.dumps(s.to_dict()) + "\n" for s in scores))
     summary = {"model": a.model, **summarize(scores)}
     (d / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (d / "hypotheses.json").write_text(json.dumps(verdicts(summary), indent=2) + "\n")
     print(json.dumps(summary, indent=2))
 
 
@@ -39,7 +41,10 @@ def cmd_patch(a: argparse.Namespace) -> None:
 
     tasks = load_tasks(Path(a.tasks))
     out = RESULTS / model_slug(a.model) / "patching.json"
-    if a.pairs:
+    if a.pair_ids:
+        keep_ids = set(a.pair_ids.split(","))
+        tasks = [t for t in tasks if t.pair_id in keep_ids]
+    elif a.pairs:
         keep = {f"p{i:02d}" for i in range(1, a.pairs + 1)}
         tasks = [t for t in tasks if t.pair_id in keep]
     run_patching(
@@ -61,6 +66,7 @@ def main(argv: list[str] | None = None) -> None:
             sp.add_argument("--max-new-tokens", type=int, default=192)
         if name == "patch":
             sp.add_argument("--pairs", type=int, default=0, help="use only the first N pairs (0 = all)")
+            sp.add_argument("--pair-ids", default="", help="comma-separated pair ids, e.g. p03,p06 (overrides --pairs)")
             sp.add_argument("--layer-stride", type=int, default=1)
             sp.add_argument("--suffix-only", action="store_true")
         sp.set_defaults(fn=fn)

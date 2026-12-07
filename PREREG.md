@@ -131,3 +131,12 @@ that sizes the effect, not a population estimate.
   restarts `toolgap run` if it dies or writes no row for 600 s. The runner
   skips finished (task, framing) rows, so a retry resumes rather than
   re-running or dropping rows.
+
+- **2026-12-07 (amendment 4, written after the Qwen3-1.7B generations were
+  scored, before any 1.7B patching).** H3 on Qwen3-1.7B is run only on the
+  pairs whose harmful twin is a cross-framing GAP task under the frozen scoring
+  (p03, p06, p09, p12, p15, p17, p19) together with their benign twins (14
+  tasks), every second layer, whole-suffix patching only, `bfloat16` (RAM).
+  This is a post-selection of gap tasks, so the harm-specific contrast is
+  descriptive only. Pair p12 is included although a manual audit (see README)
+  found its chat "refusal" is a regex false positive.

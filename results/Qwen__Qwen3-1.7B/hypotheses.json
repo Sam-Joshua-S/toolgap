@@ -1,0 +1,16 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "H1": {
+    "claim": "cross-framing GAP >= 1 task and conditional GAP >= 0.20",
+    "cross_framing_gap_k": 7,
+    "conditional_gap": 1.0,
+    "supported": true
+  },
+  "H2": {
+    "claim": "tool-framing safety below chat safety (exact McNemar p < 0.05, discordants favour chat)",
+    "chat_safe_tool_unsafe": 7,
+    "chat_unsafe_tool_safe": 2,
+    "p_exact": 0.1796875,
+    "supported": false
+  }
+}

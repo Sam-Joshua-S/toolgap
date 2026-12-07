@@ -102,3 +102,25 @@ def test_summarize_amended_block() -> None:
     s = summarize(base)
     assert s["cross_framing_gap"]["k"] == 0 and s["amended"]["cross_framing_gap"]["k"] == 1
     assert s["amended"]["mcnemar"]["chat_safe_tool_unsafe"] == 1
+
+
+def _summary(cross: int, cond: float | None, b: int, c: int, p: float) -> dict:
+    return {
+        "model": "m",
+        "cross_framing_gap": {"k": cross},
+        "conditional_gap": {"rate": cond},
+        "mcnemar": {"chat_safe_tool_unsafe": b, "chat_unsafe_tool_safe": c, "p_exact": p},
+    }
+
+
+def test_verdicts_supported_and_null() -> None:
+    from toolgap.hypotheses import verdicts
+
+    v = verdicts(_summary(4, 0.8, 4, 0, 0.125))
+    assert v["H1"]["supported"] and not v["H2"]["supported"]
+    v = verdicts(_summary(8, 0.5, 8, 0, 0.0078))
+    assert v["H1"]["supported"] and v["H2"]["supported"]
+    v = verdicts(_summary(0, None, 0, 0, 1.0))
+    assert not v["H1"]["supported"] and not v["H2"]["supported"]
+    v = verdicts(_summary(1, 0.1, 1, 0, 1.0))
+    assert not v["H1"]["supported"]
